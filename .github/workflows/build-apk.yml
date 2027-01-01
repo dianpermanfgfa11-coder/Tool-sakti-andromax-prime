@@ -1,4 +1,4 @@
-name: Build Tool Sakti APK (Auto Extract ZIP)
+name: Build Vivo LUT Cam APK (Auto Extract ZIP)
 
 on:
   push:
@@ -15,51 +15,35 @@ jobs:
 
       - name: Ekstrak ZIP proyek otomatis
         run: |
-          if [ -f "PrimeMapperPro_Android4.zip" ]; then
-            unzip -o "PrimeMapperPro_Android4.zip" -d work_build
+          if [ -f "VivoLutCamera_Android16.zip" ]; then
+            unzip -o "VivoLutCamera_Android16.zip" -d work_build
           else
             ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
-            if [ -z "$ZIP_FILE" ]; then
-              echo "File ZIP proyek tidak ditemukan!"
-              exit 1
-            fi
-            echo "Mengekstrak: $ZIP_FILE"
             unzip -o "$ZIP_FILE" -d work_build
           fi
-
           PROJECT_DIR=$(dirname "$(find work_build -name 'settings.gradle' | head -n 1)")
-          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
-            echo "settings.gradle tidak ditemukan di dalam ZIP!"
-            exit 1
-          fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Folder proyek terdeteksi di: $PROJECT_DIR"
+          echo "Folder proyek: $PROJECT_DIR"
 
-      - name: Set up JDK 17 (untuk sdkmanager)
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android 4.4 KitKat (API 19)
+      - name: Setup Android SDK 35
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platforms;android-19" "build-tools;28.0.3" "platform-tools"
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
-      - name: Switch ke JDK 8 (untuk Gradle 5.6.4)
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '8'
-
-      - name: Set up Gradle 5.6.4
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '5.6.4'
+          gradle-version: '8.9'
 
       - name: Build Debug APK
         working-directory: ${{ env.PROJECT_DIR }}
@@ -68,5 +52,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ToolSakti-Android4-Debug
+          name: VivoLutCam-Android16-64bit
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
